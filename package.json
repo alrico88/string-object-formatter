@@ -1,6 +1,6 @@
 {
   "name": "string-object-formatter",
-  "version": "4.0.1",
+  "version": "5.0.0",
   "description": "Python inspired named template formatter for Javascript strings",
   "keywords": [
     "format",
