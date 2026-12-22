@@ -1,5 +1,5 @@
-import { describe, test, expect } from 'vitest';
-import Formatter from '../src';
+import { describe, expect, test } from 'vitest';
+import Formatter from '../src/index.ts';
 
 const textToFormatDefault = 'This {a} should {b} {c}';
 const textToFormatCustom = 'This {{a}} should {{b}} {{c}}';
@@ -11,31 +11,37 @@ const formatterObj = {
   c: 'successfully',
 };
 
-describe('Test replacing methods', () => {
-  test('Replaces text based on default delimiters', () => {
+describe('Formatter', () => {
+  test('replaces text based on default delimiters', () => {
     const formatter = new Formatter();
-    expect(formatter.format(textToFormatDefault, formatterObj)).toEqual(result);
+    expect(formatter.format(textToFormatDefault, formatterObj)).toBe(result);
   });
 
-  test('Replaces text based on custom delimiters', () => {
+  test('replaces text based on custom delimiters', () => {
     const formatter = new Formatter('{{', '}}');
-    expect(formatter.format(textToFormatCustom, formatterObj)).toEqual(result);
+    expect(formatter.format(textToFormatCustom, formatterObj)).toBe(result);
   });
 
-  test('Replaces text based on default delimiters, all ocurrences', () => {
+  test('replaces all occurrences based on default delimiters', () => {
     const formatter = new Formatter();
     const str = textToFormatDefault.concat(textToFormatDefault);
-    expect(formatter.format(str, formatterObj)).toEqual(result.concat(result));
+    expect(formatter.format(str, formatterObj)).toBe(result.concat(result));
   });
-});
 
-describe('Test error cases', () => {
-  test('Not found expressions should not cause error', () => {
+  test('replaces numeric values', () => {
     const formatter = new Formatter();
-    expect(() => {
-      formatter.format(textToFormatDefault, {
-        unexistingExpression: 'Hello',
-      });
-    }).not.toThrow();
+    expect(formatter.format('Item {count}: {name}', { count: 42, name: 'widget' })).toBe(
+      'Item 42: widget'
+    );
+  });
+
+  test('leaves string unchanged and does not throw when expressions are not found', () => {
+    const formatter = new Formatter();
+    expect(() =>
+      formatter.format(textToFormatDefault, { unexistingExpression: 'Hello' })
+    ).not.toThrow();
+    expect(formatter.format(textToFormatDefault, { unexistingExpression: 'Hello' })).toBe(
+      textToFormatDefault
+    );
   });
 });
